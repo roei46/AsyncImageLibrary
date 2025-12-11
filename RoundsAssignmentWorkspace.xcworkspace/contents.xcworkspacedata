@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace
+   version = "1.0">
+   <FileRef
+      location = "group:Package.swift">
+   </FileRef>
+   <Group
+      location = "group:Example"
+      name = "Example">
+      <Group
+         location = "group:RoundsAsignment"
+         name = "RoundsAsignment">
+         <FileRef
+            location = "group:RoundsAsignment.xcodeproj">
+         </FileRef>
+         <Group
+            location = "group:RoundsAsignmentUITests"
+            name = "RoundsAsignmentUITests">
+            <FileRef
+               location = "group:RoundsAsignmentUITestsLaunchTests.swift">
+            </FileRef>
+            <FileRef
+               location = "group:RoundsAsignmentUITests.swift">
+            </FileRef>
+         </Group>
+         <Group
+            location = "group:RoundsAsignmentTests"
+            name = "RoundsAsignmentTests">
+            <FileRef
+               location = "group:RoundsAsignmentTests.swift">
+            </FileRef>
+         </Group>
+         <Group
+            location = "group:RoundsAsignment"
+            name = "RoundsAsignment">
+            <FileRef
+               location = "group:Assets.xcassets">
+            </FileRef>
+            <FileRef
+               location = "group:RoundsAsignmentApp.swift">
+            </FileRef>
+            <FileRef
+               location = "group:ContentView.swift">
+            </FileRef>
+         </Group>
+      </Group>
+   </Group>
+</Workspace>
