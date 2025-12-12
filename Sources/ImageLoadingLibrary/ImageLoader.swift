@@ -12,6 +12,7 @@ public enum ImageLoaderError: Error {
 public final actor ImageLoader {
     private let cache: ImageCache
     private let urlSession: URLSession
+    private var ongoingRequests: [String: Task<UIImage, Error>] = [:]
 
     public init(cache: ImageCache = ImageCache(), urlSession: URLSession? = nil) {
         self.cache = cache
@@ -41,13 +42,28 @@ public final actor ImageLoader {
             return cachedImage
         }
 
-        // Download image with retry logic (3 attempts)
-        let image = try await downloadImageWithRetry(from: url)
+        // Check if already downloading this URL (deduplication)
+        if let existingTask = ongoingRequests[cacheKey] {
+            return try await existingTask.value
+        }
 
-        // Store in cache
-        await cache.store(image, forKey: cacheKey)
+        // Create new download task
+        let task = Task<UIImage, Error> {
+            let image = try await downloadImageWithRetry(from: url)
+            await cache.store(image, forKey: cacheKey)
+            return image
+        }
 
-        return image
+        ongoingRequests[cacheKey] = task
+
+        do {
+            let image = try await task.value
+            ongoingRequests[cacheKey] = nil
+            return image
+        } catch {
+            ongoingRequests[cacheKey] = nil
+            throw error
+        }
     }
 
     /// Loads an image from a URL string

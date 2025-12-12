@@ -21,11 +21,7 @@ final class ImagesViewModel: ObservableObject {
     init (imageLoader: ImageLoader = ImageLoader()) {
         self.imageLoader = imageLoader
     }
-    
-    func fetchImages() async {
-       
-    }
-    
+
     func reset() {
         Task {
             await imageLoader.reset()
@@ -38,21 +34,8 @@ final class ImagesViewModel: ObservableObject {
             do {
               images =  try await JSONFetcher().fetch([ImageItem].self, from: url)
             } catch {
-                print("error")
+                print("Failed to fetch images: \(error)")
             }
-            
         }
-        
-//        URLSession.shared.dataTask(with: url) { data, _, _ in
-//            guard let jsonData = data else { return }
-//            print(String(data: jsonData, encoding: .utf8)!)
-//            do {
-//                let items = try JSONDecoder().decode([ImageItem].self, from: jsonData)
-//                self.images = items
-//                print(items)
-//            } catch {
-//                print("Failed to decode:", error)
-//            }
-//        }.resume()
     }
 }

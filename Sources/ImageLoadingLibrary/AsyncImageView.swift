@@ -84,6 +84,7 @@ public struct AsyncImageView: View {
                     }
             }
         }
+        .id(url)
         .task {
             await loadImage()
         }
@@ -113,16 +114,20 @@ extension AsyncImageView {
     /// Creates an AsyncImageView with a default system placeholder
     /// - Parameters:
     ///   - url: The URL string of the image to load
-    ///   - imageLoader: The ImageLoader instance to use (creates a new one by default)
-    public init(url: String, imageLoader: ImageLoader = ImageLoader()) {
+    ///   - imageLoader: The ImageLoader instance to use
+    /// - Important: Pass a shared ImageLoader instance for proper caching across views.
+    ///   Creating a new ImageLoader() for each view defeats caching.
+    public init(url: String, imageLoader: ImageLoader) {
         self.init(url: url, placeholder: Image(systemName: "photo"), imageLoader: imageLoader)
     }
 
     /// Creates an AsyncImageView with a default system placeholder
     /// - Parameters:
     ///   - url: The URL of the image to load
-    ///   - imageLoader: The ImageLoader instance to use (creates a new one by default)
-    public init(url: URL?, imageLoader: ImageLoader = ImageLoader()) {
+    ///   - imageLoader: The ImageLoader instance to use
+    /// - Important: Pass a shared ImageLoader instance for proper caching across views.
+    ///   Creating a new ImageLoader() for each view defeats caching.
+    public init(url: URL?, imageLoader: ImageLoader) {
         self.init(url: url, placeholder: Image(systemName: "photo"), imageLoader: imageLoader)
     }
 }
@@ -140,7 +145,8 @@ public extension UIImageView {
 
         self.image = placeholder
 
-        Task {
+        Task { [weak self] in
+            guard let self = self else { return }
             do {
                 let image = try await imageLoader.loadImage(from: url)
                 await MainActor.run {
