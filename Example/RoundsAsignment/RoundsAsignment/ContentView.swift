@@ -15,14 +15,20 @@ struct ContentView: View {
     
     var body: some View {
         ScrollView {
-            LazyVStack {
+            LazyVStack(spacing: 12) {
                 ForEach(viewModel.images) { image in
-                    AsyncImageView(url: image.imageUrl, placeholder: Image(systemName: "photo.on.rectangle.angled"), imageLoader: viewModel.imageLoader)
-                        .scaledToFit()
-                        .frame(height: 200)
-                        .cornerRadius(8)
-                        .shadow(radius: 2)
-                        .padding(.vertical, 4)
+                    VStack(spacing: 8) {
+                        Text("ID: \(image.id)")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        AsyncImageView(url: image.imageUrl, placeholder: Image(systemName: "photo.on.rectangle.angled"), imageLoader: viewModel.imageLoader)
+                            .scaledToFit()
+                            .frame(height: 200)
+                            .cornerRadius(8)
+                            .shadow(radius: 2)
+                    }
+                    .padding(.vertical, 4)
                 }
             }
         }

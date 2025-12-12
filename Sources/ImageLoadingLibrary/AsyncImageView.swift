@@ -25,17 +25,16 @@ struct ShimmerModifier: ViewModifier {
             }
     }
 }
-//TODO- check what to pick
-//TODO - ADD ID TO VIEW!!!!!
-//TODO - what to do if error?
-//RETRY 2 TIMES?
-
-
 
 extension View {
     /// Applies a shimmering loading effect to the view.
     func shimmering() -> some View {
         self.modifier(ShimmerModifier())
+    }
+
+    /// Helper to conditionally apply view modifications
+    func apply<V: View>(@ViewBuilder transform: (Self) -> V) -> V {
+        transform(self)
     }
 }
 
@@ -76,9 +75,13 @@ public struct AsyncImageView: View {
                 Image(uiImage: loadedImage)
                     .resizable()
             } else {
-                placeholder
+                (loadError != nil ? Image(systemName: "exclamationmark.triangle") : placeholder)
                     .resizable()
-                    .shimmering()
+                    .foregroundColor(loadError != nil ? .red : nil)
+                    .opacity(loadError != nil ? 0.5 : 1.0)
+                    .apply { view in
+                        loadError != nil ? AnyView(view) : AnyView(view.shimmering())
+                    }
             }
         }
         .task {

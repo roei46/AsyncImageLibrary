@@ -9,11 +9,6 @@ public enum ImageLoaderError: Error {
 }
 
 /// Handles downloading and caching of images
-
-
-/// TODO - should be actor?
-///
-
 public final actor ImageLoader {
     private let cache: ImageCache
     private let urlSession: URLSession
@@ -46,8 +41,8 @@ public final actor ImageLoader {
             return cachedImage
         }
 
-        // Download image
-        let image = try await downloadImage(from: url)
+        // Download image with retry logic (3 attempts)
+        let image = try await downloadImageWithRetry(from: url)
 
         // Store in cache
         await cache.store(image, forKey: cacheKey)
@@ -64,6 +59,24 @@ public final actor ImageLoader {
     }
 
     // MARK: - Private Helpers
+
+    private func downloadImageWithRetry(from url: URL, maxAttempts: Int = 3) async throws -> UIImage {
+        var lastError: Error?
+
+        for attempt in 1...maxAttempts {
+            do {
+                return try await downloadImage(from: url)
+            } catch {
+                lastError = error
+                if attempt < maxAttempts {
+                    // Wait before retry: 1s, 2s (exponential backoff)
+                    try await Task.sleep(nanoseconds: UInt64(attempt) * 1_000_000_000)
+                }
+            }
+        }
+
+        throw lastError ?? ImageLoaderError.networkError(URLError(.unknown))
+    }
 
     private func downloadImage(from url: URL) async throws -> UIImage {
         do {
