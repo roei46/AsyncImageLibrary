@@ -9,7 +9,12 @@ public enum ImageLoaderError: Error {
 }
 
 /// Handles downloading and caching of images
-public final class ImageLoader: @unchecked Sendable {
+
+
+/// TODO - should be actor?
+///
+
+public final actor ImageLoader {
     private let cache: ImageCache
     private let urlSession: URLSession
 
