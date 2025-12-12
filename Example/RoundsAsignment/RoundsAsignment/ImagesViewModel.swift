@@ -26,9 +26,9 @@ final class ImagesViewModel: ObservableObject {
        
     }
     
-    func Reset() {
+    func reset() {
         Task {
-            await imageLoader.Reset()
+            await imageLoader.reset()
         }
     }
     

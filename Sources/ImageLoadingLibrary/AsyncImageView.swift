@@ -26,43 +26,11 @@ struct ShimmerModifier: ViewModifier {
     }
 }
 //TODO- check what to pick
+//TODO - ADD ID TO VIEW!!!!!
+//TODO - what to do if error?
+//RETRY 2 TIMES?
 
-//struct ShimmeringModifier: ViewModifier {
-//    @State private var phase: CGFloat = 0
-//
-//    func body(content: Content) -> some View {
-//        content
-//            // Hide the actual content while loading
-//            .opacity(phase == 0 ? 0.0 : 1.0) // Optional: Adjust opacity for the base content
-//            .overlay(
-//                // Use a ZStack to place the shimmer effect over the content
-//                ZStack {
-//                    if phase == 0 { // Only show shimmer when loading
-//                        content
-//                            .opacity(0) // Keep the shape but hide the color
-//                            .overlay(
-//                                LinearGradient(
-//                                    gradient: Gradient(stops: [
-//                                        Gradient.Stop(color: Color.gray.opacity(0.3), location: 0),
-//                                        Gradient.Stop(color: Color.gray.opacity(1.0), location: 0.5), // The "shine"
-//                                        Gradient.Stop(color: Color.gray.opacity(0.3), location: 1.0)
-//                                    ]),
-//                                    startPoint: UnitPoint(x: -1.0 + phase, y: 0.5),
-//                                    endPoint: UnitPoint(x: 0.0 + phase, y: 0.5)
-//                                )
-//                                .mask(content) // Mask the gradient to the shape of the content
-//                            )
-//                    }
-//                }
-//            )
-//            .onAppear {
-//                withAnimation(Animation.linear(duration: 1.5).repeatForever(autoreverses: false)) {
-//                    // Animate the 'phase' to move the gradient across the view
-//                    phase = 2.0
-//                }
-//            }
-//    }
-//}
+
 
 extension View {
     /// Applies a shimmering loading effect to the view.

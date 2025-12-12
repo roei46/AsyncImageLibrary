@@ -32,7 +32,7 @@ struct ContentView: View {
         }
         
         Button("Reset cache") {
-            viewModel.Reset()
+            viewModel.reset()
         }
     }
 }

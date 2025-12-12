@@ -1,13 +1,10 @@
 import Foundation
 import UIKit
 
-//TODO - ACTOR?
-
-public final class ImageCache: @unchecked Sendable {
+public final actor ImageCache {
     private let memoryCache = NSCache<NSString, UIImage>()
     private let fileManager = FileManager.default
     private let cacheDirectory: URL
-    private let ioQueue = DispatchQueue(label: "com.imagelibrary.cache.io", qos: .utility)
 
     public init(maxMemoryCount: Int = 100, maxMemoryCost: Int = 50 * 1024 * 1024) {
         // Set up cache directory
@@ -65,113 +62,54 @@ public final class ImageCache: @unchecked Sendable {
     // MARK: - Private Helpers
     
     private func diskImage(forKey key: String) async -> UIImage? {
-        await withCheckedContinuation { continuation in
-            ioQueue.async { [weak self] in
-                guard let self = self else {
-                    continuation.resume(returning: nil)
-                    return
-                }
-                
-                let fileURL = self.cacheFileURL(forKey: key)
+        await Task { () -> UIImage? in
+            let fileURL = cacheFileURL(forKey: key)
 
-                if let attributes = try? self.fileManager.attributesOfItem(atPath: fileURL.path),
-                   let modificationDate = attributes[FileAttributeKey.modificationDate] as? Date {
-                    
-                    let hours = 4.0
-                    let secondsPerHour = 60.0 * 60.0 // 3600 seconds in an hour
-                    let fourHours: TimeInterval = hours * secondsPerHour
-                    let expirationInterval: TimeInterval = fourHours
-                    
-                    if Date().timeIntervalSince(modificationDate) > expirationInterval {
-                        try? self.fileManager.removeItem(at: fileURL)
-                        continuation.resume(returning: nil)
-                        return
-                    }
-                }
+            if let attributes = try? fileManager.attributesOfItem(atPath: fileURL.path),
+               let modificationDate = attributes[FileAttributeKey.modificationDate] as? Date {
 
-                guard let data = try? Data(contentsOf: fileURL), let image = UIImage(data: data) else {
-                    continuation.resume(returning: nil)
-                    return
+                let expirationInterval: TimeInterval = 4 * 60 * 60 // 4 hours
+
+                if Date().timeIntervalSince(modificationDate) > expirationInterval {
+                    try? fileManager.removeItem(at: fileURL)
+                    return nil
                 }
-                
-                self.memoryCache.setObject(image, forKey: key as NSString)
-                continuation.resume(returning: image)
             }
+
+            guard let data = try? Data(contentsOf: fileURL),
+                  let image = UIImage(data: data) else {
+                return nil
+            }
+
+            return image
+        }.value.map { image in
+            memoryCache.setObject(image, forKey: key as NSString)
+            return image
         }
     }
-//
-//    private func diskImage(forKey key: String) async -> UIImage? {
-//        await withCheckedContinuation { continuation in
-//            ioQueue.async { [weak self] in
-//                guard let self = self else {
-//                    continuation.resume(returning: nil)
-//                    return
-//                }
-//
-//                let fileURL = self.cacheFileURL(forKey: key)
-//
-//                guard let data = try? Data(contentsOf: fileURL),
-//                      let image = UIImage(data: data) else {
-//                    continuation.resume(returning: nil)
-//                    return
-//                }
-//
-//                // Store in memory cache for faster access next time
-//                self.memoryCache.setObject(image, forKey: key as NSString)
-//                continuation.resume(returning: image)
-//            }
-//        }
-//    }
 
     private func storeToDisk(_ image: UIImage, forKey key: String) async {
-        await withCheckedContinuation { continuation in
-            ioQueue.async { [weak self] in
-                guard let self = self else {
-                    continuation.resume()
-                    return
-                }
+        await Task { () -> Void in
+            let fileURL = cacheFileURL(forKey: key)
 
-                let fileURL = self.cacheFileURL(forKey: key)
-
-                if let data = image.pngData() {
-                    try? data.write(to: fileURL, options: .atomic)
-                }
-
-                continuation.resume()
+            if let data = image.pngData() {
+                try? data.write(to: fileURL, options: .atomic)
             }
-        }
+        }.value
     }
 
     private func removeFromDisk(forKey key: String) async {
-        await withCheckedContinuation { continuation in
-            ioQueue.async { [weak self] in
-                guard let self = self else {
-                    continuation.resume()
-                    return
-                }
-
-                let fileURL = self.cacheFileURL(forKey: key)
-                try? self.fileManager.removeItem(at: fileURL)
-
-                continuation.resume()
-            }
-        }
+        await Task { () -> Void in
+            let fileURL = cacheFileURL(forKey: key)
+            try? fileManager.removeItem(at: fileURL)
+        }.value
     }
 
     private func clearDiskCache() async {
-        await withCheckedContinuation { continuation in
-            ioQueue.async { [weak self] in
-                guard let self = self else {
-                    continuation.resume()
-                    return
-                }
-
-                try? self.fileManager.removeItem(at: self.cacheDirectory)
-                try? self.fileManager.createDirectory(at: self.cacheDirectory, withIntermediateDirectories: true)
-
-                continuation.resume()
-            }
-        }
+        await Task { () -> Void in
+            try? fileManager.removeItem(at: cacheDirectory)
+            try? fileManager.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
+        }.value
     }
 
     private func cacheFileURL(forKey key: String) -> URL {

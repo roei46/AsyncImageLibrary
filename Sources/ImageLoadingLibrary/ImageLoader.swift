@@ -31,9 +31,9 @@ public final actor ImageLoader {
     }
 
     // MARK: - Public API
-    
-    /// Reset cach
-    public func Reset() async  {
+
+    /// Reset cache
+    public func reset() async  {
         await cache.clearCache()
     }
 
